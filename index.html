@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>To-Do List App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 400px;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        #taskInput {
+            width: 70%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        #addBtn {
+            width: 25%;
+            padding: 10px;
+            background: blue;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .filters {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+        }
+
+        .filters button {
+            width: 30%;
+            padding: 8px;
+            cursor: pointer;
+            border-radius: 6px;
+        }
+
+        ul li {
+            background: #f7f7f7;
+            padding: 10px;
+            margin: 10px 0;
+            list-style: none;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        .actions button {
+            margin-left: 8px;
+            cursor: pointer;
+        }
+
+        .edit-btn {
+            background: orange;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 6px;
+        }
+
+        .delete-btn {
+            background: red;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>To-Do List</h1>
+
+    <div>
+        <input id="taskInput" type="text" placeholder="Add a task...">
+        <button id="addBtn">Add</button>
+    </div>
+
+    <div class="filters">
+        <button onclick="setFilter('all')">All</button>
+        <button onclick="setFilter('completed')">Completed</button>
+        <button onclick="setFilter('pending')">Pending</button>
+    </div>
+
+    <ul id="taskList"></ul>
+</div>
+
+<script>
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+    let filter = "all";
+
+    function saveTasks() {
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    function renderTasks() {
+        const list = document.getElementById("taskList");
+        list.innerHTML = "";
+
+        tasks
+        .filter(task => {
+            if (filter === "completed") return task.completed;
+            if (filter === "pending") return !task.completed;
+            return true;
+        })
+        .forEach(task => {
+            const li = document.createElement("li");
+
+            li.innerHTML = `
+                <span class="${task.completed ? 'completed' : ''}" onclick="toggleTask(${task.id})">
+                    ${task.text}
+                </span>
+                <div class="actions">
+                    <button class="edit-btn" onclick="editTask(${task.id})">Edit</button>
+                    <button class="delete-btn" onclick="deleteTask(${task.id})">Del</button>
+                </div>
+            `;
+
+            list.appendChild(li);
+        });
+    }
+
+    document.getElementById("addBtn").onclick = () => {
+        const input = document.getElementById("taskInput");
+        const text = input.value.trim();
+        if (!text) return;
+
+        tasks.push({
+            id: Date.now(),
+            text: text,
+            completed: false
+        });
+
+        input.value = "";
+        saveTasks();
+        renderTasks();
+    };
+
+    function toggleTask(id) {
+        tasks = tasks.map(task =>
+            task.id === id ? { ...task, completed: !task.completed } : task
+        );
+        saveTasks();
+        renderTasks();
+    }
+
+    function deleteTask(id) {
+        tasks = tasks.filter(task => task.id !== id);
+        saveTasks();
+        renderTasks();
+    }
+
+    function editTask(id) {
+        const newText = prompt("Edit your task:");
+        if (!newText) return;
+
+        tasks = tasks.map(task =>
+            task.id === id ? { ...task, text: newText } : task
+        );
+        saveTasks();
+        renderTasks();
+    }
+
+    function setFilter(f) {
+        filter = f;
+        renderTasks();
+    }
+
+    renderTasks();
+</script>
+
+</body>
+</html>
